@@ -55,6 +55,16 @@ const VIEWS: View[] = ['home', 'draw', 'reading', 'journal', 'mirror']
 
 const hashFor = (view: View) => `#/${view}`
 
+const INTRO_SEEN_KEY = 'lunar-mirror.intro-seen'
+
+function introSeen(): boolean {
+  try {
+    return localStorage.getItem(INTRO_SEEN_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 function viewFromHash(): View | null {
   const value = window.location.hash.replace(/^#\/?/, '').split('/')[0]
   return VIEWS.includes(value as View) ? (value as View) : null
@@ -72,8 +82,10 @@ interface Session extends Draft {
 
 export default function App() {
   const [restored] = useState(() => loadNavigation())
+  const [initialHash] = useState(() => window.location.hash)
   const [initialRoute] = useState<View | null>(() => viewFromHash())
   const initialView = (() => {
+    if (initialHash && !initialRoute) return 'home'
     if (initialRoute === 'reading' && !restored?.session) return 'home'
     if (initialRoute === 'draw' && !restored?.draft) return 'home'
     return initialRoute ?? restored?.view ?? 'home'
@@ -81,6 +93,7 @@ export default function App() {
   const [view, setView] = useState<View>(initialView)
   const [settings, setSettings] = useState<Settings>(() => loadSettings())
   const [entries, setEntries] = useState<JournalEntry[]>([])
+  const [entriesReady, setEntriesReady] = useState(false)
   const [privateCard, setPrivateCard] = useState<PrivateCard | null>(() =>
     loadPrivateCard(),
   )
@@ -100,8 +113,9 @@ export default function App() {
     kind: SafetyKind
   } | null>(null)
   const [introOpen, setIntroOpen] = useState(() => {
-    if (initialRoute && initialView !== 'home') return false
-    return !restored || restored.view === 'home'
+    if (initialHash) return false
+    if (introSeen()) return false
+    return initialView === 'home'
   })
   const [entered, setEntered] = useState(() => !introOpen)
   const firstHistoryRef = useRef(true)
@@ -182,8 +196,14 @@ export default function App() {
 
   useEffect(() => {
     void listEntries()
-      .then(setEntries)
-      .catch(() => setEntries([]))
+      .then((list) => {
+        setEntries(list)
+        setEntriesReady(true)
+      })
+      .catch(() => {
+        setEntries([])
+        setEntriesReady(true)
+      })
   }, [])
 
   useEffect(() => {
@@ -384,6 +404,11 @@ export default function App() {
   }
 
   const finishIntro = useCallback(() => {
+    try {
+      localStorage.setItem(INTRO_SEEN_KEY, '1')
+    } catch {
+      // 存储不可用时仅影响下次是否重播。
+    }
     setEntered(true)
     setIntroOpen(false)
   }, [])
@@ -473,6 +498,7 @@ export default function App() {
           {view === 'journal' && (
             <JournalView
               entries={entries}
+              entriesReady={entriesReady}
               settings={settings}
               onBack={goHome}
               onUpdate={handleUpdateEntry}

@@ -58,57 +58,66 @@ export default function SafetyGate({ querent, kind, onClose }: Props) {
             ×
           </button>
         </div>
-        <span className="safety-emblem" aria-hidden="true">
-          ✦
-        </span>
-        <p className="safety-comfort">{comfort}</p>
-        <h2 id="safety-title">{content.title}</h2>
-        <p id="safety-description" className="safety-lead">
-          {content.lead}
-        </p>
-        {querent && (
-          <p className="safety-querent">
-            如果这是替「{querent}」问的，请先确认对方和周围人的安全，并立即联系对方身边可信任的人或报警。
+        <div className="safety-scroll">
+          <span className="safety-emblem" aria-hidden="true">
+            ✦
+          </span>
+          <p className="safety-comfort">{comfort}</p>
+          <h2 id="safety-title">{content.title}</h2>
+          <p id="safety-description" className="safety-lead">
+            {content.lead}
           </p>
-        )}
+          {querent && (
+            <p className="safety-querent">
+              如果这是替「{querent}」问的，请先确认对方和周围人的安全，并立即联系对方身边可信任的人或报警。
+            </p>
+          )}
 
-        <div className="safety-actions">
-          <a href="tel:110" className="safety-call">
-            <strong>110</strong>
-            <span>报警</span>
-          </a>
-          <a href="tel:120" className="safety-call">
-            <strong>120</strong>
-            <span>急救</span>
-          </a>
-          <a href="tel:12356" className="safety-call">
-            <strong>12356</strong>
-            <span>心理援助</span>
-          </a>
+          <div className="safety-actions">
+            <a href="tel:110" className="safety-call">
+              <strong>110</strong>
+              <span>报警</span>
+            </a>
+            <a href="tel:120" className="safety-call">
+              <strong>120</strong>
+              <span>急救</span>
+            </a>
+            <a href="tel:12356" className="safety-call">
+              <strong>12356</strong>
+              <span>心理援助</span>
+            </a>
+          </div>
+
+          <ul className="safety-steps">
+            {visibleSteps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ul>
+          {content.steps.length > 3 && (
+            <button
+              type="button"
+              className="text-btn small safety-more"
+              aria-expanded={stepsExpanded}
+              onClick={() => setStepsExpanded((value) => !value)}
+            >
+              {stepsExpanded
+                ? '收起建议'
+                : `展开其余 ${content.steps.length - 3} 条建议`}
+            </button>
+          )}
+
+          <p className="safety-close-note">{content.close}</p>
         </div>
 
-        <ul className="safety-steps">
-          {visibleSteps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ul>
-        {content.steps.length > 3 && (
+        <div className="safety-footer">
           <button
             type="button"
-            className="text-btn small safety-more"
-            aria-expanded={stepsExpanded}
-            onClick={() => setStepsExpanded((value) => !value)}
+            className="ghost-btn safety-return"
+            onClick={onClose}
           >
-            {stepsExpanded
-              ? '收起建议'
-              : `展开其余 ${content.steps.length - 3} 条建议`}
+            我暂时安全，返回首页
           </button>
-        )}
-
-        <p className="safety-close-note">{content.close}</p>
-        <button type="button" className="ghost-btn safety-return" onClick={onClose}>
-          我暂时安全，返回首页
-        </button>
+        </div>
       </div>
     </div>
   )

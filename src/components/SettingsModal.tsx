@@ -1239,7 +1239,7 @@ export default function SettingsModal({
             <span className="field-hint">
               {cloudReady
                 ? '会调用当前 Key 的 OpenAI 兼容 /audio/speech，文本会发给服务商并可能计费；不支持时自动回退系统语音。'
-                : '云端人声需要先在「模型与接口」填 API Key；未配置时会回退系统语音。'}
+                : '云端人声需要先在「模型与接口」填 API Key，并确保网关支持 OpenAI 兼容 /audio/speech；未配置或不可用时回退系统语音。'}
             </span>
           ) : (
             <span className="field-hint">
@@ -1356,7 +1356,9 @@ export default function SettingsModal({
           <span className="settings-footer-note">
             {activeTab === 'model'
               ? '模型可在「模型与接口」中单独保存；其他修改点这里统一保存。'
-              : '外观主题会即时预览；修改后点这里统一保存。'}
+              : activeTab === 'sound'
+                ? '声音设置可即时试听；修改后点这里统一保存。'
+                : '外观主题会即时预览；修改后点这里统一保存。'}
           </span>
           <button type="button" className="ghost-btn" onClick={onClose}>
             取消

@@ -62,6 +62,10 @@ type Pending =
 const pause = (ms: number) =>
   new Promise<void>((resolve) => window.setTimeout(resolve, ms))
 
+function pageHidden(): boolean {
+  return document.visibilityState === 'hidden'
+}
+
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : '出了点问题，请再试一次。'
 }
@@ -112,6 +116,9 @@ export default function ReadingView({
   const busyRef = useRef(false)
   const abortRef = useRef<AbortController | null>(null)
   const atBottomRef = useRef(true)
+  const mountedRef = useRef(false)
+  const stopRequestedRef = useRef(false)
+  const openingRetryRef = useRef(false)
 
   const setBusyState = (value: boolean) => {
     busyRef.current = value
@@ -134,7 +141,9 @@ export default function ReadingView({
   }, [settings.apiKey, settings.offline])
 
   useEffect(() => {
+    mountedRef.current = true
     return () => {
+      mountedRef.current = false
       abortRef.current?.abort()
       stopSpeaking()
     }
@@ -318,6 +327,33 @@ export default function ReadingView({
     }
   }
 
+  const streamDemo = async (
+    content: string,
+    stream: ReturnType<typeof beginStream>,
+    signal: AbortSignal,
+  ) => {
+    if (
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+      pageHidden()
+    ) {
+      stream.onDelta(content)
+      return
+    }
+    const chars = [...content]
+    const steps = Math.min(52, Math.max(10, Math.ceil(chars.length / 5)))
+    for (let step = 1; step <= steps; step += 1) {
+      if (signal.aborted) throw new LlmCancelledError()
+      if (pageHidden()) {
+        stream.onDelta(content)
+        return
+      }
+      const end = Math.ceil((chars.length * step) / steps)
+      stream.onDelta(chars.slice(0, end).join(''))
+      await pause(18)
+    }
+    if (signal.aborted) throw new LlmCancelledError()
+  }
+
   const runOpening = async () => {
     if (cards.length === 0 || busyRef.current) return
     setBusyState(true)
@@ -336,15 +372,30 @@ export default function ReadingView({
           signal: controller.signal,
         })
       } else {
-        await pause(700)
         content = demoOpening(question, cards, querent)
+        await streamDemo(content, stream, controller.signal)
       }
       stream.finish(shapeReading(content, 'opening'))
       pendingRef.current = null
     } catch (caught) {
       if (caught instanceof LlmCancelledError) {
-        stream.stop()
+        const userStopped = stopRequestedRef.current
+        stopRequestedRef.current = false
         pendingRef.current = null
+        const shouldRetry =
+          !userStopped &&
+          mountedRef.current &&
+          !openingRetryRef.current
+        if (shouldRetry) {
+          // StrictMode 的初次挂载清理会中止首轮请求；这里静默重启一次。
+          openingRetryRef.current = true
+          stream.cancel()
+          window.setTimeout(() => {
+            if (mountedRef.current && !busyRef.current) void runOpening()
+          }, 0)
+        } else {
+          stream.stop()
+        }
       } else {
         stream.cancel()
         setError(errorMessage(caught))
@@ -358,7 +409,17 @@ export default function ReadingView({
   useEffect(() => {
     if (startedRef.current) return
     startedRef.current = true
-    if (restored?.messages.length) return
+    if (restored?.messages.length) {
+      const last = restored.messages[restored.messages.length - 1]
+      if (restored.phase === 'chat' && last.role === 'user') {
+        window.setTimeout(() => {
+          if (mountedRef.current && !busyRef.current) {
+            void runReply(restored.messages)
+          }
+        }, 0)
+      }
+      return
+    }
     void runOpening()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -385,13 +446,14 @@ export default function ReadingView({
           lens,
         })
       } else {
-        await pause(650)
         content = demoReply(question, cards, history, lens)
+        await streamDemo(content, stream, controller.signal)
       }
       stream.finish(shapeReading(content, 'reply'))
       pendingRef.current = null
     } catch (caught) {
       if (caught instanceof LlmCancelledError) {
+        stopRequestedRef.current = false
         stream.stop()
         pendingRef.current = null
       } else {
@@ -496,6 +558,7 @@ export default function ReadingView({
   }
 
   const stopGenerating = () => {
+    stopRequestedRef.current = true
     abortRef.current?.abort()
   }
 
@@ -845,7 +908,7 @@ export default function ReadingView({
                     ↓ 最新
                   </button>
                 )}
-                {busy && !generating && streaming && !offlineLabel ? (
+                {busy && !generating && streaming ? (
                   <button
                     type="button"
                     className="ghost-btn small chat-stop-btn"

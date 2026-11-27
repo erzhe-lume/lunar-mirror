@@ -6802,7 +6802,7 @@
   }
 
   .fan-card {
-    margin-inline: -22px;
+    margin-inline: -14px;
   }
 
   .fan-arc {
@@ -7848,7 +7848,13 @@ html {
   }
 
   .draw-view .fan-card {
-    margin-inline: -22px;
+    margin-inline: -14px;
+  }
+}
+
+@media (max-width: 340px) {
+  .draw-view .fan-card {
+    margin-inline: -18px;
   }
 }
 

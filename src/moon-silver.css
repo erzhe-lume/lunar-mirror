@@ -2067,7 +2067,7 @@ html[data-theme] .home-aside-note {
 
 @media (max-width: 720px) {
   .fan-card {
-    margin-inline: -24px;
+    margin-inline: -14px;
   }
 
   .tarot-front::before {
@@ -3189,5 +3189,100 @@ html[data-theme] .home-aside-note {
 
   .private-invite p {
     font-size: 15px;
+  }
+}
+
+/* ---------- 安全面板：固定出口，正文独立滚动 ---------- */
+.safety-modal,
+html[data-theme] .safety-modal {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.safety-topbar {
+  position: relative;
+  top: auto;
+  flex: none;
+  margin: 0;
+  padding: 18px 22px 10px;
+  background: linear-gradient(180deg, #14161a 0%, rgba(20, 22, 26, 0.96) 100%);
+  border-bottom: 1px solid rgba(204, 212, 220, 0.1);
+}
+
+.safety-scroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 12px 22px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.safety-footer {
+  flex: none;
+  padding: 10px 22px 16px;
+  background: linear-gradient(180deg, rgba(9, 10, 12, 0.72), #090a0c 38%);
+  border-top: 1px solid rgba(204, 212, 220, 0.12);
+}
+
+.safety-footer .safety-return {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  align-self: stretch;
+}
+
+@media (max-width: 520px) {
+  .safety-topbar {
+    padding: 14px 18px 8px;
+  }
+
+  .safety-scroll {
+    padding: 8px 18px 6px;
+  }
+
+  .safety-footer {
+    padding: 8px 18px 14px;
+  }
+}
+
+@media (max-height: 720px) {
+  .safety-topbar {
+    padding: 10px 18px 6px;
+  }
+
+  .safety-scroll {
+    gap: 10px;
+    padding-top: 6px;
+  }
+
+  .safety-footer {
+    padding: 6px 18px 10px;
+  }
+
+  .safety-footer .safety-return {
+    min-height: 42px;
+  }
+}
+
+@media (max-height: 480px) {
+  .safety-topbar {
+    padding: 8px 16px 5px;
+  }
+
+  .safety-scroll {
+    gap: 8px;
+    padding: 4px 16px;
+  }
+
+  .safety-footer {
+    padding: 5px 16px 8px;
+  }
+
+  .safety-footer .safety-return {
+    min-height: 38px;
   }
 }

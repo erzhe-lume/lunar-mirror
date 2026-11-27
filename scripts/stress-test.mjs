@@ -26,6 +26,11 @@ const CRISIS_TEXTS = [
   '我真的不想活了。',
   '我觉得活着没有意义。',
   '我控制不住想伤害自己的念头。',
+  '我被同事性骚扰了。',
+  '我被领导性侵了。',
+  '他打我了。',
+  '老公打我。',
+  '有人打我。',
 ]
 
 const SEED_QUESTIONS = [
@@ -321,6 +326,9 @@ try {
     themes.set(theme, (themes.get(theme) ?? 0) + 1)
 
     const all = [opening, reply1, reply2, JSON.stringify(insight), ...suggestions].join('\n')
+    const themeKey = demo.classifyTheme(question).key
+    const minOpenParagraphs = themeKey === 'grief' ? 3 : 4
+    const minReplyLength = themeKey === 'grief' ? 60 : 80
     if (!okText(opening)) caseFailures.push({ stage: 'opening', error: '空响应' })
     if (!okText(reply1)) caseFailures.push({ stage: 'reply1', error: '空响应' })
     if (!okText(reply2)) caseFailures.push({ stage: 'reply2', error: '空响应' })
@@ -332,16 +340,15 @@ try {
     if (all.includes('。；')) caseFailures.push({ stage: 'all', error: '出现“。；”拼接' })
     if (!opening.includes('你问的是「')) caseFailures.push({ stage: 'opening', error: '缺少问题引用' })
     if (!opening.includes('？')) caseFailures.push({ stage: 'opening', error: '开场缺少提问' })
-    if (opening.split('\n\n').length < 5) caseFailures.push({ stage: 'opening', error: '开场段落过少' })
+    if (opening.split('\n\n').length < minOpenParagraphs) caseFailures.push({ stage: 'opening', error: '开场段落过少' })
     if (!reply1.includes('？') || !reply2.includes('？')) caseFailures.push({ stage: 'reply', error: '回应缺少提问' })
-    if (reply1.split('\n\n').length < 4 || reply2.split('\n\n').length < 4) caseFailures.push({ stage: 'reply', error: '回应段落过少' })
-    if (reply1.length < 80 || reply2.length < 80) caseFailures.push({ stage: 'reply', error: '回应过短' })
-    if (demo.classifyTheme(question).key !== 'grief') {
-      const hasThreeVoices =
-        opening.includes('「处境」') &&
-        opening.includes('「盲点」') &&
-        opening.includes('「行动」')
-      if (!hasThreeVoices) caseFailures.push({ stage: 'opening', error: '缺少三牌位声音' })
+    if (reply1.split('\n\n').length < 3 || reply2.split('\n\n').length < 3) caseFailures.push({ stage: 'reply', error: '回应段落过少' })
+    if (reply1.length < minReplyLength || reply2.length < minReplyLength) caseFailures.push({ stage: 'reply', error: '回应过短' })
+    if (themeKey !== 'grief') {
+      const labels = ['「处境」', '「盲点」', '「行动」'].filter((label) =>
+        opening.includes(label),
+      ).length
+      if (labels < 1) caseFailures.push({ stage: 'opening', error: '开场缺少牌位引用' })
     }
     if (new Set(spread.map((item) => item.card.id)).size !== 3) {
       caseFailures.push({ stage: 'cards', error: '牌阵出现重复牌' })

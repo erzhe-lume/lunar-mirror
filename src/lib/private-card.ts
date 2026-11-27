@@ -4,6 +4,7 @@ import type { JournalEntry, PrivateCard, TarotCard } from '../types'
 const PRIVATE_KEY = 'lunar-mirror.private-card'
 const PRIVATE_ID = 79
 const ELIGIBLE_ENTRIES = 3
+export const PRIVATE_NAME_MAX = 10
 export const PRIVATE_DRAW_CHANCE = 0.18
 
 function usableEntries(entries: JournalEntry[]): JournalEntry[] {
@@ -82,7 +83,7 @@ export function createPrivateCard(
   name: string,
   entries: JournalEntry[],
 ): PrivateCard {
-  const clean = name.trim().slice(0, 10) || image.name
+  const clean = name.trim().slice(0, PRIVATE_NAME_MAX) || image.name
   return {
     id:
       typeof crypto.randomUUID === 'function'
@@ -124,7 +125,9 @@ export function normalizePrivateCard(value: unknown): PrivateCard | null {
   if (!value || typeof value !== 'object') return null
   const record = value as Record<string, unknown>
   const name =
-    typeof record.name === 'string' ? record.name.trim().slice(0, 24) : ''
+    typeof record.name === 'string'
+      ? record.name.trim().slice(0, PRIVATE_NAME_MAX)
+      : ''
   const prompt =
     typeof record.prompt === 'string' ? record.prompt.trim().slice(0, 200) : ''
   const imageId =

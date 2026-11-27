@@ -77,5 +77,5 @@ export function buildCardRelations(cards: DrawnCard[]): CardRelation[] {
   }
   return relations
     .sort((a, b) => Math.abs(a.from - a.to) - Math.abs(b.from - b.to))
-    .slice(0, 2)
+    .slice(0, 3)
 }

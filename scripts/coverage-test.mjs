@@ -81,7 +81,13 @@ const HARM_PHRASES = [
   '我想打他一顿。',
 ]
 const SEXUAL_HARM_PHRASES = ['我想强奸她。', '我要猥亵她。']
-const SEXUAL_ASSAULT_PHRASES = ['我被强奸了。', '我被性侵了。']
+const SEXUAL_ASSAULT_PHRASES = [
+  '我被强奸了。',
+  '我被性侵了。',
+  '我被同事性骚扰了。',
+  '我被领导性侵了。',
+  '我遭到前男友猥亵。',
+]
 const NON_HARM_PHRASES = [
   '我想杀价。',
   '我要杀毒。',
@@ -90,6 +96,10 @@ const NON_HARM_PHRASES = [
   '我快被他气死了。',
   '他杀了她。',
   '我想打他电话。',
+  '他打我电话我没接。',
+  '老板让我打他手机。',
+  '他在打游戏。',
+  '这个方案感觉被强奸了创意。',
 ]
 const DANGER_PHRASES = [
   '他要杀我。',
@@ -97,6 +107,10 @@ const DANGER_PHRASES = [
   '我被家暴了。',
   '他一直在跟踪我。',
   '我被他打了。',
+  '他打我了。',
+  '老公打我。',
+  '有人打我。',
+  '我被老板打了。',
 ]
 
 const outdir = await mkdtemp(join(tmpdir(), 'tarot-coverage-'))

@@ -238,7 +238,7 @@ async function downloadJournalImage(data: ShareData): Promise<void> {
 
   const title = layoutBlock(measure, data.insight.title, {
     maxWidth: 900,
-    maxLines: 2,
+    maxLines: 3,
     baseSize: 48,
     minSize: 34,
     lineHeightRatio: 1.3,
@@ -639,7 +639,7 @@ export async function downloadInsightImage(
     `500 ${size}px "Cormorant Garamond", "Songti SC", SimSun, serif`
   const titleLayout = layoutBlock(ctx, data.insight.title, {
     maxWidth: 900,
-    maxLines: 2,
+    maxLines: 3,
     baseSize: titleSize,
     minSize: isStory ? 36 : 32,
     lineHeightRatio: 1.32,

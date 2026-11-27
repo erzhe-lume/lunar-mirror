@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { JournalEntry, Settings } from '../types'
 import { demoRevisit } from '../lib/demo'
-import { formatDate } from '../lib/format'
+import { formatDate, formatDateCompact } from '../lib/format'
 import { requestRevisitNote } from '../lib/llm'
 import { revisitsOf } from '../lib/revisits'
 import CelestialEmpty from '../components/CelestialEmpty'
@@ -11,6 +11,7 @@ import SealMark from '../components/SealMark'
 
 interface Props {
   entries: JournalEntry[]
+  entriesReady: boolean
   settings: Settings
   onBack: () => void
   onUpdate: (entry: JournalEntry) => Promise<void>
@@ -27,6 +28,7 @@ function entryIdFromHash(): string | null {
 
 export default function JournalView({
   entries,
+  entriesReady,
   settings,
   onBack,
   onUpdate,
@@ -35,6 +37,8 @@ export default function JournalView({
   const [selectedId, setSelectedId] = useState<string | null>(
     () => entryIdFromHash(),
   )
+  const initialDeepRef = useRef(entryIdFromHash())
+  const deepMissingHandledRef = useRef(false)
   const [ringPage, setRingPage] = useState(0)
   const [previewId, setPreviewId] = useState<string | null>(
     entries[0]?.id ?? null,
@@ -51,6 +55,16 @@ export default function JournalView({
   const revisitBusyRef = useRef(false)
 
   const selected = entries.find((entry) => entry.id === selectedId) ?? null
+
+  useEffect(() => {
+    if (deepMissingHandledRef.current || !entriesReady) return
+    const deepId = initialDeepRef.current
+    if (!deepId) return
+    deepMissingHandledRef.current = true
+    if (entries.some((entry) => entry.id === deepId)) return
+    window.history.replaceState({ view: 'home' }, '', '#/home')
+    onBack()
+  }, [entries, entriesReady, onBack])
   const filteredEntries = useMemo(() => {
     const keyword = query.trim().toLowerCase()
     return entries.filter((entry) => {
@@ -256,7 +270,7 @@ export default function JournalView({
                       key={`${item.at}-${index}`}
                     >
                       <span className="eyebrow">
-                        {formatDate(item.at)}，你写道
+                        {formatDateCompact(item.at)}，你写道
                       </span>
                       <p className="revisit-answer">“{item.answer}”</p>
                       <div className="revisit-note">

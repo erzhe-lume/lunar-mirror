@@ -91,8 +91,8 @@ export default function SpreadRelationMap({ cards, compact = false }: Props) {
               y="100"
               textAnchor="middle"
             >
-              {drawn.card.name.length > 7
-                ? `${drawn.card.name.slice(0, 7)}…`
+              {drawn.card.name.length > 10
+                ? `${drawn.card.name.slice(0, 10)}…`
                 : drawn.card.name}
             </text>
           </g>

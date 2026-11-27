@@ -6,6 +6,7 @@ import {
   createPrivateCard,
   privateCardEligible,
   privateCardToTarotCard,
+  PRIVATE_NAME_MAX,
 } from '../lib/private-card'
 import { useFocusTrap } from '../lib/useFocusTrap'
 import TarotCard from './TarotCard'
@@ -216,13 +217,13 @@ export default function PrivateCardModal({
                   <span className="field-label">给它一个名字</span>
                   <input
                     value={name}
-                    maxLength={10}
+                    maxLength={PRIVATE_NAME_MAX}
                     onChange={(event) => setName(event.target.value)}
                     placeholder={selected?.name ?? '给这张牌一个名字'}
                     aria-label="给第79张命名"
                   />
                   <span className="field-hint">
-                    最多 10 个字；至少保留意象里的一个字，符号和追问会保留。
+                    最多 {PRIVATE_NAME_MAX} 个字；至少保留意象里的一个字，符号和追问会保留。
                   </span>
                   {nameMismatch && (
                     <span className="field-hint private-name-warning" role="status">

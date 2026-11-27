@@ -1699,8 +1699,9 @@ export function demoRevisit(entry: JournalEntry, answer: string): string {
     days >= 1
       ? `隔了 ${days} 天，你愿意回来看看当时的自己，这很珍贵。`
       : '你愿意在同一天回来看看，这也是一种诚实。'
-  return `${opening}你这次写到「${firstClause(
-    answer,
-    26,
-  )}」。我听见的是，「${keyword}」并没有消失，只是换了一种样子。在${theme.label}这件事上，答案还在继续长。留一点时间给它，也留一点时间给自己。`
+  const echo = firstClause(answer, 26)
+    .replace(/[「」『』“”"]/g, '')
+    .replace(/[。！？；、，,.;!?]+$/, '')
+    .trim()
+  return `${opening}你这次写到「${echo || '那句话'}」。我听见的是，「${keyword}」并没有消失，只是换了一种样子。在${theme.label}这件事上，答案还在继续长。留一点时间给它，也留一点时间给自己。`
 }

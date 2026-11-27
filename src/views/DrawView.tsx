@@ -48,6 +48,9 @@ export default function DrawView({
   const previousFanSize = useRef(fanSize)
   const privateNotified = useRef(false)
   const privateCardRef = useRef(privateCard)
+  const [privateIncluded] = useState(() =>
+    Boolean(privateCard && shouldIncludePrivate(privateCard)),
+  )
 
   useEffect(() => {
     privateCardRef.current = privateCard
@@ -59,7 +62,7 @@ export default function DrawView({
   const [pile, setPile] = useState<PoolCard[]>(() =>
     buildChoicePile(
       fanSize,
-      privateCard && shouldIncludePrivate(privateCard) ? privateCard : null,
+      privateIncluded && privateCard ? privateCard : null,
     ),
   )
   const [picks, setPicks] = useState<number[]>([])
@@ -96,12 +99,12 @@ export default function DrawView({
     setPile(
       buildChoicePile(
         fanSize,
-        privateCardRef.current && shouldIncludePrivate(privateCardRef.current)
+        privateIncluded && privateCardRef.current
           ? privateCardRef.current
           : null,
       ),
     )
-  }, [fanSize])
+  }, [fanSize, privateIncluded])
 
   useEffect(() => {
     if (privateNotified.current) return
@@ -172,7 +175,9 @@ export default function DrawView({
       setPile(
         buildChoicePile(
           fanSize,
-          privateCard && shouldIncludePrivate(privateCard) ? privateCard : null,
+          privateIncluded && privateCardRef.current
+            ? privateCardRef.current
+            : null,
         ),
       )
       shuffleRef.current = false
