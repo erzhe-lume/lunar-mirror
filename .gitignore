@@ -31,3 +31,13 @@ stress-results/
 
 # Local promo capture scratch
 .video/
+
+# Local promo exports
+video-out/
+
+# Vite 本地缓存
+.vite/
+
+# 内部审查记录（含评审语境，不进公开仓库）
+docs/代码与前端审查报告.md
+docs/复检报告-修复验证-20261118.md
